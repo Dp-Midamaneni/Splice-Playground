@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Library Search</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            text-align: center;
+        }
+
+        .search-container {
+            min-height: 100vh;
+            background-image: url('https://assets.ccbp.in/frontend/dynamic-webapps/library-management-bg.png');
+            background-size: cover;
+            background-position: center;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #searchInput {
+            width: 300px;
+            padding: 10px;
+            border-radius: 4px;
+            border: none;
+            outline: none;
+        }
+
+        #loader {
+            margin-top: 20px;
+        }
+
+        #searchResults {
+            margin-top: 30px;
+            color: #ffffff;
+        }
+
+        .book-card {
+            background-color: #ffffff;
+            color: #000;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 10px;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .book-card img {
+            width: 120px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="search-container">
+        <h1>Lab</h1>
+        <!-- Input element inside a container with background image -->
+        <input type="search" id="searchInput" placeholder="Type book title" class="form-control" />
+
+        <!-- Loader Spinner -->
+        <div id="loader" class="d-none">
+            <div class="spinner-border text-light" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        Results Display
+        <div id="searchResults"></div>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById("searchInput");
+        const searchResults = document.getElementById("searchResults");
+        const loader = document.getElementById("loader");
+
+        function createBookElement(book) {
+            const bookCard = document.createElement("div");
+            bookCard.className = "book-card";
+
+            const image = document.createElement("img");
+            image.src = book.imageLink;
+
+            const author = document.createElement("p");
+            author.textContent = book.author;
+
+            bookCard.appendChild(image);
+            bookCard.appendChild(author);
+            return bookCard;
+        }
+
+        async function fetchBooks(query) {
+            loader.classList.remove("d-none");
+            searchResults.innerHTML = "";
+
+            try {
+                const response = await fetch(`https://apis.ccbp.in/book-store?title=${encodeURIComponent(query)}`);
+                const data = await response.json();
+                const books = data.search_results;
+
+                if (books.length === 0) {
+                    searchResults.textContent = "No results found";
+                } else {
+                    books.forEach(book => {
+                        const bookElement = createBookElement(book);
+                        searchResults.appendChild(bookElement);
+                    });
+                }
+            } catch (error) {
+                searchResults.textContent = "Something went wrong.";
+            } finally {
+                loader.classList.add("d-none");
+            }
+        }
+        searchInput.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                const query = searchInput.value.trim();
+                if (query !== "") {
+                    fetchBooks(query);
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
